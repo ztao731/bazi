@@ -1,0 +1,16 @@
+{
+  "name": "bazi-paipan",
+  "version": "1.0.0",
+  "description": "鍏瓧鎺掔洏 V3 - taibu-core",
+  "main": "bazi.js",
+  "scripts": {
+    "start": "node bazi.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "taibu-core": "^3.5.0"
+  }
+}
