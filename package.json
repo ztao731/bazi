@@ -1,16 +1,20 @@
 {
   "name": "bazi-paipan",
-  "version": "1.0.0",
-  "description": "鍏瓧鎺掔洏 V3 - taibu-core",
+  "version": "2.0.0",
+  "description": "八字排盘 - taibu-core（支持出生时间/八字直排，大运流年交互，冲合刑害破提示）",
   "main": "bazi.js",
   "scripts": {
-    "start": "node bazi.js"
+    "start": "node bazi.js",
+    "build:web": "esbuild front-entry.js --bundle --format=iife --global-name=TAIBU --target=es2020 --outfile=taibu.bundle.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "taibu-core": "^3.5.0"
+    "taibu-core": "^3.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
