@@ -13,6 +13,14 @@
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
 
+  // 地支十神（本气藏干对应的十神）
+  function branchGod(item) {
+    if (item.branchTenGod) return item.branchTenGod;
+    var hs = item.hiddenStems || [];
+    for (var i = 0; i < hs.length; i++) { if (hs[i].qiType === '本气') return hs[i].tenGod; }
+    return hs.length ? hs[0].tenGod : '';
+  }
+
   var KIND_COLOR = {
     he: '#3fb950', '三合': '#3fb950', '半合': '#3fb950', '会': '#3fb950',
     chong: '#f85149', xing: '#bc8cff', hai: '#e3b341', po: '#58a6ff', other: '#8b949e'
@@ -83,7 +91,11 @@
       }).join(' ');
       return '<div class="lnc' + (isNow ? ' now' : '') + '">' +
         '<div class="y"><span>' + ln.year + ' 年</span><span>' + ln.age + '岁' + (isNow ? ' <span class="now-tag">今年</span>' : '') + '</span></div>' +
-        '<div class="gz"><span style="color:' + ec(ln.gan) + '">' + esc(ln.gan) + '</span><span style="color:' + ec(ln.zhi) + '">' + esc(ln.zhi) + '</span><small>' + esc(ln.tenGod || '') + '</small></div>' +
+        '<div class="ln-gz">' +
+        '<div class="tg-s" style="color:' + ec(ln.gan) + '">' + esc(ln.tenGod || '') + '</div>' +
+        '<div class="gz"><span style="color:' + ec(ln.gan) + '">' + esc(ln.gan) + '</span><span style="color:' + ec(ln.zhi) + '">' + esc(ln.zhi) + '</span></div>' +
+        '<div class="tg-b" style="color:' + ec(ln.zhi) + '">' + esc(branchGod(ln)) + '</div>' +
+        '</div>' +
         '<div class="lnsub">藏 ' + hsln + ' · ' + esc(ln.diShi || '') + '</div>' +
         '<div class="rel">' + rels + ts + '</div>' +
         (ssln ? '<div class="ss">' + ssln + '</div>' : '') +
@@ -91,8 +103,12 @@
     }).join('');
 
     return '<div class="dd">' +
-      '<div class="dd-h"><span class="dd-gz"><span style="color:' + ec(d.stem) + '">' + esc(d.stem) + '</span><span style="color:' + ec(d.branch) + '">' + esc(d.branch) + '</span></span>' +
-      '<span class="dd-meta">大运 · ' + d.startYear + '–' + d.endYear + ' 年 · ' + d.startAge + '–' + d.endAge + ' 岁' + (d.tenGod ? ' · ' + esc(d.tenGod) : '') + (d.naYin ? ' · ' + esc(d.naYin) : '') + (d.diShi ? ' · ' + esc(d.diShi) : '') + '</span></div>' +
+      '<div class="dd-h"><span class="dd-gz-stack">' +
+      '<span class="tg-s" style="color:' + ec(d.stem) + '">' + esc(d.tenGod || '') + '</span>' +
+      '<span class="dd-gz"><span style="color:' + ec(d.stem) + '">' + esc(d.stem) + '</span><span style="color:' + ec(d.branch) + '">' + esc(d.branch) + '</span></span>' +
+      '<span class="tg-b" style="color:' + ec(d.branch) + '">' + esc(branchGod(d)) + '</span>' +
+      '</span>' +
+      '<span class="dd-meta">大运 · ' + d.startYear + '–' + d.endYear + ' 年 · ' + d.startAge + '–' + d.endAge + ' 岁' + (d.naYin ? ' · ' + esc(d.naYin) : '') + (d.diShi ? ' · ' + esc(d.diShi) : '') + '</span></div>' +
       '<div class="dd-line">藏干：' + hs + '</div>' +
       '<div class="chip-row">' + (relChips || '<span class="empty">此大运与原局无冲合刑害破</span>') + '</div>' +
       (sst ? '<div class="dd-line">神煞：' + sst + '</div>' : '') +
@@ -112,8 +128,9 @@
     var btns = dayun.map(function (d, i) {
       return '<button type="button" class="dyb' + (i === sel ? ' on' : '') + '" data-i="' + i + '">' +
         '<div class="age">' + d.startAge + '–' + d.endAge + '岁' + (i === curIdx ? '<span class="cur">今</span>' : '') + '</div>' +
+        '<div class="tg tg-s" style="color:' + ec(d.stem) + '">' + esc(d.tenGod || '') + '</div>' +
         '<div class="gz"><span style="color:' + ec(d.stem) + '">' + esc(d.stem) + '</span><span style="color:' + ec(d.branch) + '">' + esc(d.branch) + '</span></div>' +
-        '<div class="tg">' + esc(d.tenGod || '') + '</div>' +
+        '<div class="tg tg-b" style="color:' + ec(d.branch) + '">' + esc(branchGod(d)) + '</div>' +
         '<div class="yr">' + d.startYear + '–' + d.endYear + '</div>' +
         '</button>';
     }).join('');
@@ -205,7 +222,7 @@
       '<p class="sb">引擎 taibu-core v3.6 · hhszzzz/taibu</p>' +
       '<button type="button" class="bk" id="btn-back">← 返回重新输入</button>' +
       '<div class="cd"><h2>📮 基本信息</h2><div class="ir">' + basicHtml + '</div></div>' +
-      '<div class="cd"><h2>🌔 四柱八字</h2>' +
+      '<div class="cd" id="natal-card"><h2>🌔 四柱八字</h2>' +
       '<div class="lg">' + pn.map(function (n, i) {
         return '<div class="ld"><span class="ldot" style="background:' + ec(fp[pk[i]].stem) + '"></span>' + n + (i === 2 ? '(日主)' : '') + '</div>';
       }).join('') + '</div>' +

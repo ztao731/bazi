@@ -65,6 +65,12 @@ button[type=submit]:disabled{opacity:0.6;cursor:default}
 .sbx .bg{font-size:1.25em;font-weight:bold;color:#e88830}
 .sbx .k{color:#7d8590}
 
+/* ---------- 四柱八字吸顶（对照大运流年时保持不动） ---------- */
+#natal-card{position:sticky;top:0;z-index:40;background:#0f141c;border-color:rgba(232,136,48,0.32);box-shadow:0 12px 28px rgba(0,0,0,0.6);padding:14px 24px 16px}
+#natal-card h2{margin-bottom:6px;padding-bottom:5px}
+#natal-card .lg{margin-bottom:6px}
+#natal-card .pc .sr{padding:6px 10px 3px}
+
 /* ---------- 冲合刑害破 ---------- */
 .csum{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .csum span{padding:2px 12px;border-radius:20px;font-size:0.78em;border:1px solid;font-weight:bold}
@@ -83,12 +89,15 @@ button[type=submit]:disabled{opacity:0.6;cursor:default}
 .dyb.on{border-color:#e88830;background:rgba(232,136,48,0.12);box-shadow:0 0 0 1px #e88830 inset}
 .dyb .age{font-size:0.64em;color:#7d8590;line-height:1.4}
 .dyb .cur{display:inline-block;font-size:0.85em;color:#0a0e14;background:#e88830;border-radius:4px;padding:0 4px;margin-left:2px;font-weight:bold}
-.dyb .gz{font-size:1.45em;font-weight:bold;line-height:1.2;margin:2px 0}
-.dyb .tg{font-size:0.66em;color:#7d8590}
+.dyb .gz{font-size:1.45em;font-weight:bold;line-height:1.2;margin:0}
+.dyb .tg{font-size:0.66em;line-height:1.35;letter-spacing:1px}
+.dyb .tg.tg-s{margin-top:1px}
 .dyb .yr{font-size:0.62em;color:#555;border-top:1px solid rgba(255,255,255,0.05);padding-top:3px;margin-top:3px}
 .dd{margin-top:8px;border-top:1px solid rgba(255,255,255,0.07);padding-top:12px}
 .dd-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .dd-gz{font-size:1.55em;font-weight:bold;line-height:1.1}
+.dd-gz-stack{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}
+.dd-gz-stack .tg-s,.dd-gz-stack .tg-b{font-size:0.72em;font-weight:normal;letter-spacing:1px;line-height:1.35}
 .dd-meta{color:#7d8590;font-size:0.8em}
 .dd-line{font-size:0.8em;color:#9da7b3;margin-top:6px;line-height:1.7}
 .dd-line .ss-tag{font-size:0.85em}
@@ -101,8 +110,9 @@ button[type=submit]:disabled{opacity:0.6;cursor:default}
 .lnc.now{border-color:#e88830;box-shadow:0 0 0 1px rgba(232,136,48,0.4) inset}
 .lnc .y{font-size:0.7em;color:#8b949e;display:flex;justify-content:space-between}
 .lnc .y .now-tag{color:#e88830;font-weight:bold}
-.lnc .gz{font-size:1.4em;font-weight:bold;line-height:1.25;margin:1px 0}
-.lnc .gz small{font-size:0.5em;color:#7d8590;margin-left:5px;font-weight:normal}
+.lnc .ln-gz{display:flex;flex-direction:column;align-items:center;line-height:1.15;margin:1px 0 0}
+.lnc .ln-gz .gz{font-size:1.4em;font-weight:bold;line-height:1.25;margin:0}
+.lnc .ln-gz .tg-s,.lnc .ln-gz .tg-b{font-size:0.68em;line-height:1.35;letter-spacing:1px}
 .lnc .lnsub{font-size:0.62em;color:#7d8590;line-height:1.5}
 .lnc .rel{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .lnc .rel .rchip{font-size:0.64em;padding:1px 5px;border-radius:5px}
@@ -120,4 +130,7 @@ button[type=submit]:disabled{opacity:0.6;cursor:default}
   .dyb{flex:0 0 88px}
   .ln-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}
   .cgl{flex:0 0 36px;font-size:0.76em}
+  #natal-card{padding:10px 12px 12px;border-radius:0 0 12px 12px}
+  #natal-card .pc .sr{padding:4px 6px 2px}
+  #natal-card .pc .sc{font-size:1.7em}
 }
