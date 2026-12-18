@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>八字排盘</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔭%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="view-form" class="w">
+  <h1>🔭 八字排盘</h1>
+  <p class="sub">引擎 <b>taibu-core v3.6</b> · hhszzzz/taibu</p>
+  <div class="tabs">
+    <button type="button" class="tab on" data-tab="birth">按出生时间</button>
+    <button type="button" class="tab" data-tab="pillars">按八字排盘</button>
+  </div>
+  <div class="card">
+    <form id="form-birth" class="pane on" autocomplete="off">
+      <div class="row">
+        <div><label>出生年</label><input name="y" type="number" placeholder="1990" min="1900" max="2100" required value="1990"></div>
+        <div><label>月</label><input name="m" type="number" placeholder="5" min="1" max="12" required value="5"></div>
+        <div><label>日</label><input name="d" type="number" placeholder="15" min="1" max="31" required value="15"></div>
+      </div>
+      <div class="row">
+        <div><label>时(0-23)</label><input name="h" type="number" placeholder="8" min="0" max="23" required value="8"></div>
+        <div><label>分</label><input name="min" type="number" placeholder="30" min="0" max="59" value="30"></div>
+      </div>
+      <div class="row">
+        <div><label>性别</label><select name="sex"><option value="male">男</option><option value="female">女</option></select></div>
+        <div><label>历法</label><select name="cal"><option value="solar">公历</option><option value="lunar">农历</option></select></div>
+      </div>
+      <button type="submit">🔳 排盘</button>
+    </form>
+
+    <form id="form-pillars" class="pane" autocomplete="off">
+      <label>四柱八字（天干 + 地支）</label>
+      <div class="four">
+        <div class="pillar"><div class="ptitle">年柱</div>
+          <select name="yg" class="sel-g"></select><select name="yz" class="sel-z"></select></div>
+        <div class="pillar"><div class="ptitle">月柱</div>
+          <select name="mg" class="sel-g"></select><select name="mz" class="sel-z"></select></div>
+        <div class="pillar"><div class="ptitle">日柱</div>
+          <select name="dg" class="sel-g"></select><select name="dz" class="sel-z"></select></div>
+        <div class="pillar"><div class="ptitle">时柱</div>
+          <select name="hg" class="sel-g"></select><select name="hz" class="sel-z"></select></div>
+      </div>
+      <div class="row">
+        <div><label>性别</label><select name="sex"><option value="male">男</option><option value="female">女</option></select></div>
+        <div><label>出生年（选填）</label><input name="yhint" type="number" min="1850" max="2100" placeholder="留空自动推算"></div>
+      </div>
+      <p class="hint">只需输入八个字即可排盘。出生年留空时，会按四柱自动反推参考的出生时间（用于计算起运与大运年份）。</p>
+      <button type="submit">🔳 排盘</button>
+    </form>
+  </div>
+  <div class="err" id="form-err"></div>
+  <div class="ft">引擎 <a href="https://github.com/hhszzzz/taibu" target="_blank">hhszzzz/taibu</a> MIT</div>
+</div>
+
+<div id="view-result" class="c" style="display:none"></div>
+
+<script src="taibu.bundle.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
