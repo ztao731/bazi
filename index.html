@@ -11,11 +11,15 @@
 <div id="view-form" class="w">
   <h1>🔭 八字排盘</h1>
   <p class="sub">引擎 <b>taibu-core v3.6</b> · hhszzzz/taibu</p>
-  <div class="tabs">
-    <button type="button" class="tab on" data-tab="birth">按出生时间</button>
-    <button type="button" class="tab" data-tab="pillars">按八字排盘</button>
-  </div>
   <div class="card">
+    <div class="name-row">
+      <label>姓名（选填，用于保存排盘记录）</label>
+      <input id="rec-name" type="text" placeholder="如：子钦" maxlength="24" autocomplete="off">
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab on" data-tab="birth">按出生时间</button>
+      <button type="button" class="tab" data-tab="pillars">按八字排盘</button>
+    </div>
     <form id="form-birth" class="pane on" autocomplete="off">
       <div class="row">
         <div><label>出生年</label><input name="y" type="number" placeholder="1990" min="1900" max="2100" required value="1990"></div>
@@ -52,6 +56,10 @@
       <p class="hint">只需输入八个字即可排盘。出生年留空时，会按四柱自动反推参考的出生时间（用于计算起运与大运年份）。</p>
       <button type="submit">🔳 排盘</button>
     </form>
+  </div>
+  <div class="card recs" id="rec-card">
+    <div class="rec-hd"><h2>📒 排盘记录</h2><span class="rec-count" id="rec-count"></span></div>
+    <div id="rec-list"></div>
   </div>
   <div class="err" id="form-err"></div>
   <div class="ft">引擎 <a href="https://github.com/hhszzzz/taibu" target="_blank">hhszzzz/taibu</a> MIT</div>

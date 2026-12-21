@@ -31,6 +31,26 @@ button[type=submit]:disabled{opacity:0.6;cursor:default}
 .err{display:none;background:rgba(248,81,73,0.08);border:1px solid rgba(248,81,73,0.3);color:#ff7b72;padding:10px 14px;border-radius:10px;margin-top:12px;font-size:0.86em;line-height:1.5}
 .ft{text-align:center;color:#2a3040;font-size:0.72em;margin-top:20px}.ft a{color:#e88830}
 
+/* ---------- 姓名 & 排盘记录 ---------- */
+.name-row{margin-bottom:14px}
+.name-row label{margin-top:0}
+.recs{margin-top:14px}
+.rec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rec-hd h2{font-size:1em;color:#e88830}
+.rec-count{font-size:0.76em;color:#6e7681}
+.rec-empty{color:#6e7681;font-size:0.82em;line-height:1.7;padding:2px 0}
+.rec-item{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid rgba(255,255,255,0.07);border-radius:10px;background:rgba(0,0,0,0.22);margin-bottom:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.rec-item:last-child{margin-bottom:0}
+.rec-item:hover{border-color:rgba(232,136,48,0.5);background:rgba(232,136,48,0.06)}
+.rec-main{flex:1;min-width:0}
+.rec-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rec-name{font-weight:bold;color:#e6edf3;font-size:0.95em}
+.rec-tag{font-size:0.66em;color:#7d8590;border:1px solid rgba(255,255,255,0.1);border-radius:5px;padding:1px 5px}
+.rec-pillars{font-size:0.95em;font-weight:bold;letter-spacing:1px;margin-top:3px;line-height:1.4}
+.rec-sub{font-size:0.68em;color:#7d8590;margin-top:2px;line-height:1.5}
+.rec-del{flex:0 0 auto;background:transparent;border:1px solid rgba(255,255,255,0.1);color:#7d8590;border-radius:8px;padding:5px 9px;font-size:0.72em;cursor:pointer;font-family:inherit}
+.rec-del:hover{color:#ff7b72;border-color:rgba(248,81,73,0.5)}
+
 /* ---------- 结果页 ---------- */
 .sb{text-align:center;color:#555;margin-bottom:16px;font-size:0.78em}
 .cd{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px 24px;margin-bottom:14px}

@@ -21,6 +21,106 @@
     return hs.length ? hs[0].tenGod : '';
   }
 
+  /* ================= 排盘记录（localStorage） ================= */
+  var REC_KEY = 'bazi_records_v1';
+
+  function loadRecords() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(REC_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveRecords(arr) {
+    try { localStorage.setItem(REC_KEY, JSON.stringify(arr.slice(0, 200))); } catch (e) {}
+  }
+  function pillarsStr(chart) {
+    var fp = chart.bz.fourPillars;
+    return ['year', 'month', 'day', 'hour'].map(function (k) { return fp[k].stem + fp[k].branch; }).join(' ');
+  }
+  function makeRecord(name, payload, chart) {
+    var meta = chart.meta || {};
+    var birthText = '';
+    if (payload.mode === 'birth') {
+      var b = payload.birth;
+      birthText = (b.calendarType === 'lunar' ? '农历 ' : '公历 ') +
+        b.year + '-' + pad(b.month) + '-' + pad(b.day) + ' ' + pad(b.hour) + ':' + pad(b.minute || 0);
+    } else if (meta.candidate && meta.candidate.solarText) {
+      birthText = '四柱反推 ' + meta.candidate.solarText;
+    }
+    return {
+      id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: (name || '').trim() || '未命名',
+      savedAt: Date.now(),
+      mode: payload.mode,
+      gender: chart.gender,
+      pillars: pillarsStr(chart),
+      dayMaster: chart.dayMaster,
+      birthText: birthText,
+      payload: payload
+    };
+  }
+  function upsertRecord(rec) {
+    var arr = loadRecords().filter(function (r) {
+      return !(r.name === rec.name && r.gender === rec.gender && r.pillars === rec.pillars);
+    });
+    arr.unshift(rec);
+    saveRecords(arr);
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function pillarColors(str) {
+    return String(str || '').split(' ').map(function (gz) {
+      if (gz.length < 2) return esc(gz);
+      return '<span style="color:' + ec(gz[0]) + '">' + esc(gz[0]) + '</span><span style="color:' + ec(gz[1]) + '">' + esc(gz[1]) + '</span>';
+    }).join(' ');
+  }
+  function renderRecords() {
+    var list = $('#rec-list'), cnt = $('#rec-count');
+    if (!list) return;
+    var arr = loadRecords();
+    if (cnt) cnt.textContent = arr.length ? '共 ' + arr.length + ' 条' : '';
+    if (!arr.length) {
+      list.innerHTML = '<div class="rec-empty">暂无记录。填好姓名并「排盘」后会自动保存在这里，下次点一条即可重新调出回看。</div>';
+      return;
+    }
+    list.innerHTML = arr.map(function (r) {
+      return '<div class="rec-item" data-id="' + esc(r.id) + '">' +
+        '<div class="rec-main">' +
+        '<div class="rec-top"><span class="rec-name">' + esc(r.name) + '</span>' +
+        '<span class="rec-tag">' + (r.gender === 'male' ? '男' : '女') + '</span>' +
+        '<span class="rec-tag">' + (r.mode === 'pillars' ? '按八字直排' : '按出生时间') + '</span></div>' +
+        '<div class="rec-pillars">' + pillarColors(r.pillars) + '</div>' +
+        '<div class="rec-sub">' + esc(r.birthText || '') + ' · 日主 ' + esc(r.dayMaster || '') + ' · 保存于 ' + fmtTime(r.savedAt) + '</div>' +
+        '</div>' +
+        '<button type="button" class="rec-del" data-act="del" title="删除这条记录">🗑 删除</button>' +
+        '</div>';
+    }).join('');
+  }
+  function openRecord(rec) {
+    if (rec.mode === 'birth') {
+      try {
+        showResult(C.chartFromBirthTime(rec.payload.birth));
+      } catch (e) {
+        showErr('读取记录失败: ' + (e && e.message ? e.message : e));
+      }
+    } else if (rec.mode === 'pillars') {
+      setBusy(true);
+      C.resolveFromPillars({
+        pillars: rec.payload.pillars,
+        gender: rec.payload.gender,
+        yearHint: rec.payload.yearHint || null
+      }).then(function (res) {
+        setBusy(false);
+        showResult(res.chart);
+      }).catch(function (e) {
+        setBusy(false);
+        showErr('读取记录失败: ' + (e && e.message ? e.message : String(e)));
+      });
+    }
+  }
+
   var KIND_COLOR = {
     he: '#3fb950', '三合': '#3fb950', '半合': '#3fb950', '会': '#3fb950',
     chong: '#f85149', xing: '#bc8cff', hai: '#e3b341', po: '#58a6ff', other: '#8b949e'
@@ -270,6 +370,8 @@
     var o = { tab: currentTab(), birth: {}, pillars: {} };
     $all('#form-birth input, #form-birth select').forEach(function (el) { o.birth[el.name] = el.value; });
     $all('#form-pillars input, #form-pillars select').forEach(function (el) { o.pillars[el.name] = el.value; });
+    var nm = $('#rec-name');
+    o.name = nm ? nm.value : '';
     return o;
   }
   function saveForm() {
@@ -286,6 +388,7 @@
           if (o.birth[el.name] !== undefined && o.birth[el.name] !== '') el.value = o.birth[el.name];
         });
       }
+      if (o.name && $('#rec-name')) $('#rec-name').value = o.name;
       if (o.pillars) {
         $all('#form-pillars input, #form-pillars select').forEach(function (el) {
           if (o.pillars[el.name] !== undefined && o.pillars[el.name] !== '') el.value = o.pillars[el.name];
@@ -310,6 +413,7 @@
     if (back) back.addEventListener('click', function () {
       $('#view-result').style.display = 'none';
       $('#view-form').style.display = 'block';
+      renderRecords();
       window.scrollTo(0, 0);
     });
     var row = $('#dy-row');
@@ -327,6 +431,26 @@
   function init() {
     fillPillarSelects();
     applySavedForm();
+    renderRecords();
+
+    var recList = $('#rec-list');
+    if (recList) recList.addEventListener('click', function (ev) {
+      var del = ev.target.closest ? ev.target.closest('.rec-del') : null;
+      var item = ev.target.closest ? ev.target.closest('.rec-item') : null;
+      if (!item) return;
+      var id = item.getAttribute('data-id');
+      var arr = loadRecords();
+      var rec = null;
+      for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { rec = arr[i]; break; } }
+      if (!rec) return;
+      if (del) {
+        if (!window.confirm('删除「' + rec.name + '」的这条排盘记录？')) return;
+        saveRecords(arr.filter(function (r) { return r.id !== id; }));
+        renderRecords();
+        return;
+      }
+      openRecord(rec);
+    });
 
     $all('.tab').forEach(function (t) {
       t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
@@ -341,7 +465,10 @@
       if (!y || !m || !d || isNaN(h)) { showErr('请完整填写出生年月日时'); return; }
       try {
         showErr('');
-        var chart = C.chartFromBirthTime({ year: y, month: m, day: d, hour: h, minute: mi, gender: f.sex.value, calendarType: f.cal.value });
+        var birth = { year: y, month: m, day: d, hour: h, minute: mi, gender: f.sex.value, calendarType: f.cal.value };
+        var chart = C.chartFromBirthTime(birth);
+        var nmEl = $('#rec-name');
+        upsertRecord(makeRecord(nmEl ? nmEl.value : '', { mode: 'birth', birth: birth }, chart));
         saveForm();
         showResult(chart);
       } catch (e) {
@@ -362,6 +489,13 @@
       setBusy(true);
       C.resolveFromPillars({ pillars: ps, gender: sex, yearHint: yh }).then(function (res) {
         setBusy(false);
+        var yhUsed = yh;
+        if (yhUsed == null) {
+          var cand = res.chart.meta && res.chart.meta.candidate;
+          if (cand && cand.solarText) yhUsed = parseInt(String(cand.solarText).slice(0, 4), 10) || null;
+        }
+        var nmEl = $('#rec-name');
+        upsertRecord(makeRecord(nmEl ? nmEl.value : '', { mode: 'pillars', pillars: ps, gender: sex, yearHint: yhUsed }, res.chart));
         saveForm();
         showResult(res.chart);
       }).catch(function (e) {
